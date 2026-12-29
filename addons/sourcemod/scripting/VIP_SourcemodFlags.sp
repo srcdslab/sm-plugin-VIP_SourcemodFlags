@@ -31,7 +31,7 @@ public Plugin myinfo =
 	name = "[VIP] Sourcemod Flags",
 	author = "R1KO & inGame & maxime1907",
 	description = "Sets the sourcemod flags related to VIP features",
-	version = "3.2.10"
+	version = "3.2.11"
 };
 
 public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int err_max)
@@ -131,7 +131,9 @@ public void OnRebuildAdminCache(AdminCachePart part)
 	if (part != AdminCache_Admins)
 		return;
 
-	if (g_bSbppClientsLoaded)
+	// The VIP flags are wiped with the admins. Clients can already be loaded while
+	// SourceBans hasn't answered the previous rebuild yet, so check them too.
+	if (g_bSbppClientsLoaded || HasLoadedClient())
 	{
 		g_bSbppClientsLoaded = false;
 		g_bReloadVips = true;
@@ -328,6 +330,17 @@ stock void TryNotifyPostAdminCheck(int client)
 		}
 	#endif
 	}
+}
+
+stock bool HasLoadedClient()
+{
+	for (int i = 1; i <= MaxClients; i++)
+	{
+		if (g_bClientLoaded[i])
+			return true;
+	}
+
+	return false;
 }
 
 stock void ReloadVIPs()
